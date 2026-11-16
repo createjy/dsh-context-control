@@ -367,7 +367,15 @@ window.__ModuleLoader__.load({
             h("span", { className: "cc-cap-name", title: entry.key }, entry.id),
             own ? h("span", { className: "cc-tag" }, scopeLabel ?? "本项目") : null,
           ),
-          entry.summary ? h("div", { className: "cc-cap-sum", title: entry.summary }, entry.summary) : null,
+          entry.summary ? h(
+            "div",
+            {
+              className: "cc-cap-sum",
+              title: entry.summary
+                + (entry.source === "filesystem" ? "\n来源：磁盘技能（lazy-toolbox），已注册 provider，模型可见。" : ""),
+            },
+            entry.summary,
+          ) : null,
         ),
         h(
           "span",
@@ -379,7 +387,11 @@ window.__ModuleLoader__.load({
               (entry.liveTokens != null && entry.tokens != null && entry.liveTokens !== entry.tokens
                 ? ` / 全局目录 ≈${formatTokens(entry.tokens)}`
                 : "") +
-              (entry.liveToolCount === 0 && (entry.toolNames ?? []).length > 0 ? "（本轮不含它的工具）" : ""),
+              (entry.scopeBlocked
+                ? "（宿主作用域未放行：它的工具不在本轮真实工具表——standard preset / 工具网关把它们排除了，不是本插件档位问题）"
+                : entry.liveToolCount === 0 && (entry.toolNames ?? []).length > 0
+                  ? "（本轮不含它的工具）"
+                  : ""),
           },
           `≈${formatTokens(tokenForMode(entry, mode))}`,
         ),

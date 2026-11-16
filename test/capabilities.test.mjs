@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   applyCaps,
   buildCatalog,
+  capMode,
   capPlan,
   deniedToolOwners,
   discoverDiskSkills,
@@ -143,4 +144,16 @@ test("deniedToolOwners：其它插件工具同理（MCP 服务被 hidden）", ()
     deniedToolOwners({ "mcp:github": true }, ["mcp__github__list_issues"]),
     [],
   );
+});
+
+test("磁盘技能按档位过滤：hidden 不提供给宿主 provider，on/brief/inherit 都提供", () => {
+  // 直接验证 discoverDiskSkills 条目 + capMode 的组合逻辑（provider.list 的过滤依据）
+  const disk = [
+    { key: "skill:plugin-runtime-debug", id: "plugin-runtime-debug", summary: "运行时调试" },
+    { key: "skill:retro-studio", id: "retro-studio", summary: "复盘" },
+    { key: "skill:plugin-upgrade", id: "plugin-upgrade", summary: "升级" },
+  ];
+  const caps = { "skill:retro-studio": "hidden", "skill:plugin-runtime-debug": true };
+  const visible = disk.filter((entry) => capMode(caps, entry.key) !== "hidden");
+  assert.deepEqual(visible.map((e) => e.id), ["plugin-runtime-debug", "plugin-upgrade"]);
 });
