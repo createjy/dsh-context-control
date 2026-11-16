@@ -7,6 +7,7 @@ import {
   applyCaps,
   buildCatalog,
   capPlan,
+  deniedToolOwners,
   discoverDiskSkills,
   enabledToolOverrides,
   resolveCapTarget,
@@ -109,4 +110,37 @@ test("不传 liveTools 时保持原有口径，不凭空造字段", () => {
   const github = catalog.mcp.find((entry) => entry.key === "mcp:github");
   assert.equal(github.tokens, 100);
   assert.equal(github.liveTokens, undefined);
+});
+
+test("deniedToolOwners：压缩工具被 hidden/brief 时给出所属能力，on 时为空", () => {
+  // hidden
+  assert.deepEqual(
+    deniedToolOwners({ "plugin:billion-context": "hidden" }, ["compress", "decompress"]),
+    ["plugin:billion-context"],
+  );
+  // brief（false 档）
+  assert.deepEqual(
+    deniedToolOwners({ "plugin:billion-context": false }, ["compress", "decompress"]),
+    ["plugin:billion-context"],
+  );
+  // 加载态不打扰
+  assert.deepEqual(
+    deniedToolOwners({ "plugin:billion-context": true }, ["compress", "decompress"]),
+    [],
+  );
+  // 完全没配（inherit）也算可用
+  assert.deepEqual(deniedToolOwners({}, ["compress", "decompress"]), []);
+  // 未知工具名没有所属能力，不会误报
+  assert.deepEqual(deniedToolOwners({ "plugin:billion-context": "hidden" }, ["no_such_tool"]), []);
+});
+
+test("deniedToolOwners：其它插件工具同理（MCP 服务被 hidden）", () => {
+  assert.deepEqual(
+    deniedToolOwners({ "mcp:github": "hidden" }, ["mcp__github__list_issues", "mcp__github__search_issues"]),
+    ["mcp:github"],
+  );
+  assert.deepEqual(
+    deniedToolOwners({ "mcp:github": true }, ["mcp__github__list_issues"]),
+    [],
+  );
 });
