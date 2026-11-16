@@ -2659,15 +2659,16 @@ window.__ModuleLoader__.load({
         const merged = { ...(project?.resolved?.[kind] ?? {}), ...own };
         const rows = all.filter((item) => kind === "tools" || (item.tokens ?? 0) > 0 || own[item.name]);
         let on = 0;
+        let sent = 0;
         let saved = 0;
         for (const item of rows) {
           const enabled = merged[item.name]?.enabled !== false;
           const key = capKeyOf(item, kind);
           const capMode = key ? modeOfCaps(caps, key) : "on";
-          if (enabled && capMode === "on") on += 1;
+          if (enabled && capMode === "on") { on += 1; sent += item.tokens ?? 0; }
           else saved += item.tokens ?? 0;
         }
-        return { all, own, merged, rows, on, saved };
+        return { all, own, merged, rows, on, sent, saved };
       };
       const scopeView = (kind) => {
         const { own, merged, rows } = scopeData(kind);
@@ -2755,14 +2756,18 @@ window.__ModuleLoader__.load({
       if (tab === "skills" || tab === "mcp" || tab === "plugins") {
         const entries = kinds[tab] ?? [];
         const loaded = entries.filter((entry) => modeOfCaps(caps, entry.key) === "on").length;
+        const sent = entries.reduce(
+          (sum, entry) => sum + (modeOfCaps(caps, entry.key) === "on" ? fullTokensOf(entry) : 0),
+          0,
+        );
         const saved = entries.reduce(
           (sum, entry) => sum + (modeOfCaps(caps, entry.key) === "on" ? 0 : fullTokensOf(entry)),
           0,
         );
-        pageMeta = `本会话 · 继承项目 ${project?.name ?? "工作区"} · ${loaded}/${entries.length} 已加载 · 少发 ≈${formatTokens(saved)}`;
+        pageMeta = `${loaded}/${entries.length} 已加载 · 合计发送 ≈${formatTokens(sent)} · 少发 ≈${formatTokens(saved)}`;
       } else if (tab === "sections" || tab === "tools") {
         const data = scopeData(tab);
-        pageMeta = `本会话 · 继承项目 ${project?.name ?? "工作区"} · ${data.on}/${data.rows.length} 生效`
+        pageMeta = `${data.on}/${data.rows.length} 生效 · 合计发送 ≈${formatTokens(data.sent)}`
           + (data.saved > 0 ? ` · 少发 ≈${formatTokens(data.saved)}` : "");
       }
 
