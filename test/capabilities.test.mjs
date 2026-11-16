@@ -6,10 +6,12 @@ import test from "node:test";
 import {
   applyCaps,
   buildCatalog,
+  candidateNameOf,
   capMode,
   capPlan,
   deniedToolOwners,
   discoverDiskSkills,
+  diskSkillCandidates,
   enabledToolOverrides,
   resolveCapTarget,
 } from "../lib/capabilities.js";
@@ -146,14 +148,44 @@ test("deniedToolOwners：其它插件工具同理（MCP 服务被 hidden）", ()
   );
 });
 
-test("磁盘技能按档位过滤：hidden 不提供给宿主 provider，on/brief/inherit 都提供", () => {
-  // 直接验证 discoverDiskSkills 条目 + capMode 的组合逻辑（provider.list 的过滤依据）
+test("磁盘技能候选表不按档位过滤：hidden 的技能也必须登记，否则宿主查不到就报 unknown", () => {
   const disk = [
-    { key: "skill:plugin-runtime-debug", id: "plugin-runtime-debug", summary: "运行时调试" },
-    { key: "skill:retro-studio", id: "retro-studio", summary: "复盘" },
-    { key: "skill:plugin-upgrade", id: "plugin-upgrade", summary: "升级" },
+    { key: "skill:plugin-runtime-debug", id: "plugin-runtime-debug", summary: "运行时调试", path: "/tmp/a/SKILL.md" },
+    { key: "skill:retro-studio", id: "retro-studio", summary: "复盘", path: "/tmp/b/SKILL.md" },
   ];
-  const caps = { "skill:retro-studio": "hidden", "skill:plugin-runtime-debug": true };
-  const visible = disk.filter((entry) => capMode(caps, entry.key) !== "hidden");
-  assert.deepEqual(visible.map((e) => e.id), ["plugin-runtime-debug", "plugin-upgrade"]);
+  const candidates = diskSkillCandidates(disk, "dsh-context-control");
+  assert.deepEqual(candidates.map((c) => c.name), ["plugin-runtime-debug", "retro-studio"]);
+  assert.equal(candidates[1].rank, 500);
+  assert.equal(candidates[1].provider, "dsh-context-control");
+  assert.deepEqual(candidates[1].invocation, { modelInvocable: true, userInvocable: true });
+  // 「默认不加载」只影响我们注入的 brief 段，不影响宿主候选表
+  const caps = { "skill:retro-studio": "hidden" };
+  assert.equal(capMode(caps, "skill:retro-studio"), "hidden");
+  assert.equal(diskSkillCandidates(disk).length, 2);
+});
+
+test("provider.get 的入参是候选对象而不是名字字符串", () => {
+  const candidate = { name: "plugin-runtime-debug", path: "/tmp/x/SKILL.md", description: "d" };
+  assert.equal(candidateNameOf(candidate), "plugin-runtime-debug");
+  assert.equal(candidateNameOf({ id: "plugin-test" }), "plugin-test");
+  assert.equal(candidateNameOf("plugin-upgrade"), "plugin-upgrade");
+  assert.equal(candidateNameOf(undefined), "");
+  assert.equal(candidateNameOf(null), "");
+  assert.equal(candidateNameOf({}), "");
+});
+
+test("档位只决定简介怎么发：hidden 不进 brief，但仍然登记在宿主候选表里", () => {
+  const catalog = buildCatalog({
+    sections: [],
+    diskSkills: [
+      { kind: "skills", key: "skill:plugin-runtime-debug", id: "plugin-runtime-debug", name: "plugin-runtime-debug", summary: "运行时调试", tokens: 10 },
+      { kind: "skills", key: "skill:retro-studio", id: "retro-studio", name: "retro-studio", summary: "复盘", tokens: 10 },
+    ],
+  });
+  const caps = { "skill:retro-studio": "hidden", "skill:plugin-runtime-debug": "brief" };
+  const plan = capPlan(catalog, caps);
+  assert.equal(plan.skills.has("retro-studio"), true, "hidden 仍属于「要处理」的集合");
+  // 候选表不看档位：两种档位都在，模型都能调用
+  const candidates = diskSkillCandidates(catalog.skills);
+  assert.deepEqual(candidates.map((c) => c.name), ["plugin-runtime-debug", "retro-studio"]);
 });
