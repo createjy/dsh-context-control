@@ -404,7 +404,10 @@ window.__ModuleLoader__.load({
       const brief = modes.filter((mode) => mode === "brief").length;
       const hidden = modes.filter((mode) => mode === "hidden").length;
       const on = entries.length - brief - hidden;
-      const tokens = entries.reduce((sum, entry) => sum + fullTokensOf(entry), 0);
+      const sent = entries.reduce(
+        (sum, entry) => sum + (modeOfCaps(caps, entry.key) === "on" ? fullTokensOf(entry) : 0),
+        0,
+      );
       const offTokens = entries.reduce(
         (sum, entry) => sum + (modeOfCaps(caps, entry.key) === "on" ? 0 : fullTokensOf(entry)),
         0,
@@ -433,13 +436,12 @@ window.__ModuleLoader__.load({
           },
         }, "全关"),
       );
-      const pills = brief || hidden || offTokens
+      const pills = brief || hidden
         ? h(
             "span",
             { className: "cc-pills" },
             brief ? h("span", { className: "cc-pill is-brief" }, `简介 ${brief}`) : null,
             hidden ? h("span", { className: "cc-pill is-hidden" }, `隐藏 ${hidden}`) : null,
-            offTokens ? h("span", { className: "cc-pill" }, `少发 ≈${formatTokens(offTokens)}`) : null,
           )
         : null;
       const list = entries.length === 0
@@ -468,7 +470,7 @@ window.__ModuleLoader__.load({
           h(
             "div",
             { className: "cc-toolbar" },
-            h("span", { className: "cc-count is-static" }, `${on}/${entries.length} 已加载 · ≈${formatTokens(tokens)}`),
+            h("span", { className: "cc-count is-static" }, `${on}/${entries.length} 已加载 · 合计发送 ≈${formatTokens(sent)} · 少发 ≈${formatTokens(offTokens)}`),
             pills,
             h("span", { style: { marginLeft: "auto" } }, actions),
           ),
@@ -484,7 +486,7 @@ window.__ModuleLoader__.load({
           "summary",
           null,
           h("span", { className: "cc-h3" }, title),
-          h("span", { className: "cc-count is-static" }, `${on}/${entries.length} 已加载 · ≈${formatTokens(tokens)}`),
+          h("span", { className: "cc-count is-static" }, `${on}/${entries.length} 已加载 · 合计发送 ≈${formatTokens(sent)} · 少发 ≈${formatTokens(offTokens)}`),
           pills,
           actions,
         ),
@@ -3041,7 +3043,7 @@ window.__ModuleLoader__.load({
   display:inline-flex;align-items:center;gap:6px;transition:background .14s ease,border-color .14s ease,color .14s ease;
 }
 .cc-subtab:hover:not(:disabled){background:var(--cc-hover);color:var(--cc-ink)}
-.cc-subtab.is-active{background:var(--cc-ink);border-color:var(--cc-ink);color:#fff}
+.cc-subtab.is-active{background:var(--cc-on);border-color:var(--cc-on);color:#fff}
 .cc-subtab-badge{font-size:11px;opacity:.6;font-variant-numeric:tabular-nums}
 .cc-subtab-note{font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
 .cc-tab-note{font-size:11px;color:var(--cc-ink3);font-variant-numeric:tabular-nums;margin-left:2px}
@@ -3090,8 +3092,8 @@ window.__ModuleLoader__.load({
 }
 .cc-btn:hover:not(:disabled){background:var(--cc-hover)}
 .cc-btn:disabled{opacity:.45;cursor:default}
-.cc-btn.is-primary{background:var(--cc-ink);border-color:var(--cc-ink);color:#fff}
-.cc-btn.is-primary:hover:not(:disabled){background:color-mix(in srgb,var(--cc-ink) 88%,#000)}
+.cc-btn.is-primary{background:var(--cc-on);border-color:var(--cc-on);color:#fff}
+.cc-btn.is-primary:hover:not(:disabled){background:color-mix(in srgb,var(--cc-on) 88%,#000)}
 .cc-btn.is-ghost{border-color:transparent;background:transparent;color:var(--cc-ink2);padding:4px 8px}
 .cc-btn.is-ghost:hover:not(:disabled){background:var(--cc-hover);color:var(--cc-ink)}
 .cc-btn.is-danger{color:var(--cc-err)}
