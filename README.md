@@ -85,7 +85,7 @@ dsh plugin add github:creatjy/dsh-context-control
 dsh plugin add ./dsh-context-control-0.6.11.tgz
 ```
 
-需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`，或 `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这两段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
+需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`、`0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`，或 `0.4.0-alpha.1`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这三段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 / 0.4.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
 
 安装后重启 DSH，再刷新 Web GUI。左栏会出现「上下文管控」，输入框左侧会出现 `上下文 12.7k ▾` 这样的胶囊。
 
@@ -234,6 +234,7 @@ DSH 的“上下文占用”其实由两部分组成，混在一起看很容易�
 | **0.6.11-dev.12** | 文档按 git 实测校正（旧号映射、指令文案、措辞与实际代码对齐）；`agents` 动态注入补 `else` 回退 | 开发版本记录与提交历史一致；旧宿主缺少 `ctx.inject` 时首轮工具限制不再静默失效 |
 | **0.6.11-dev.13** | 适配 DSH 0.3.0 工具注册表契约：`tools.schemas()` / `view()` 等已移除，新增 `lib/tools-compat.js` 兼容层，0.3.0 走 `getAll()` / `names()` / `context.toolStep.declarations`，0.2.2 仍走 `schemas()` / `view()` / `context.toolSet`；`engines.dsh` 扩到 `>=0.3.0-rc.2 <0.4.0-0`，`dshReleases` 登记 0.2.2-rc.4/5 与 0.3.0-rc.2/4/5 | 0.3.0 上工具目录/实时工具表/压缩可见性/自检不再因 `schemas()` 缺失而失效；0.3.0 的合法 deny 不会被 root-only 的 `getAll()` 误过滤，且限制永不点名 `run_code`；0.2.2 行为不变 |
 
+| **0.6.11-dev.14** | 适配 DSH 0.4.0-alpha.1（升级指南逐项核对 + 包源码对比，无破坏性变更；`engines.dsh` 增加 `>=0.4.0-alpha.1 <0.5.0-0`，`dshReleases` 登记 compatible）；修「启用后本轮运行失败 `session event "system/message" carries non-JSON-serializable data`」：追加的 `context-control:brief` / `context-control:note` 两段补 `order`（`APPEND_SECTION_ORDER = 1e5`），0.3.0 起该字段参与 host 的 JSON 快照与段排序，缺了即被判非 JSON | 0.3.0-rc.5 / 0.4.0-alpha.1 上启用插件后，首轮带简介或常驻要求不再报非 JSON 序列化错误；新增 `test/sections-json.test.mjs` 3 项 |
 > 注：dev.10 与 dev.11 是同一处 provider 契约的两次连续修正（一次修对象入参、一次修服务就绪时序）。`docs/需求与技术方案.md` 的 FR-34 正文只登记了前半段（对象入参 / list 不过滤 / `skill:<name>` 唤醒），时序修复记录在同文件的 `0.6.11-dev.11` 版本行里。
 
 ## 典型用法

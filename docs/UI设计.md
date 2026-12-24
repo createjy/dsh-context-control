@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 适用版本 | 0.6.11-dev.13 |
+| 适用版本 | 0.6.11-dev.14 |
 | 对应实现 | `client.js`（Panel / ComposerChip / ChipPopover / CSS） |
 | 设计目标 | 让「这一轮发了多少、下一轮还要多发多少、哪些能不发」在一层浮窗里可读、可改、可撤销 |
 | 主题 | 跟随 DSH 的 `--dsw-alias-*` 变量，亮/暗色自动适配 |
@@ -515,3 +515,7 @@ AI 建议已实现（0.6.0 起）；0.6.2 把入口收敛为「构成 / 项目 /
 ## 27. 0.6.11-dev.13 DSH 0.3.0 工具契约适配
 
 - 无 UI 变化；只改宿主侧工具注册表兼容层（`lib/tools-compat.js` 与 `lib/index.js`），`client.js` 未改动；面板与胶囊在 0.2.2 上行为不变，0.3.0 上工具清单/统计的来源字段（`toolStep`）仍按「本会话实时工具表」显示。
+
+## 28. 0.6.11-dev.14 DSH 0.4.0-alpha.1 适配与 system/message 序列化修复
+
+- 无 UI 变化。宿主侧给 `context-control:brief` / `context-control:note` 两段补 `order`（`APPEND_SECTION_ORDER = 1e5`），修复 0.3.0 起启用后本轮失败 `session event "system/message" carries non-JSON-serializable data`；`engines.dsh` / `dshReleases` 增加 0.4.0-alpha.1。
