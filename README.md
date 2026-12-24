@@ -85,7 +85,7 @@ dsh plugin add github:creatjy/dsh-context-control
 dsh plugin add ./dsh-context-control-0.6.11.tgz
 ```
 
-需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.3`；插件在 `package.json` 里用 `engines.dsh` 声明兼容 `0.2.2-rc.1` 起的 `0.2.x`，并在 rc3 上实测。
+需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`，或 `0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这两段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
 
 安装后重启 DSH，再刷新 Web GUI。左栏会出现「上下文管控」，输入框左侧会出现 `上下文 12.7k ▾` 这样的胶囊。
 
@@ -231,8 +231,8 @@ DSH 的“上下文占用”其实由两部分组成，混在一起看很容易�
 | **0.6.11-dev.9** | 面板「项目 / 全局」能力组组头与浮层页头同口径（不再单列全量 token，改为 `n/N 已加载 · 合计发送 ≈X · 少发 ≈Y`）；主按钮与选中态背景改用 `--cc-on` | 组头与浮层统计一致；暗色主题下「立即压缩 / 发送压缩指令」按钮不再浅底白字看不见 |
 | **0.6.11-dev.10** | 修磁盘技能 provider 契约：`get()` 收到的是候选对象、`list` 不再按档位过滤，`skill` 调用前按 `skill:<name>` 档位自动唤醒 | 「技能明明在目录里却报 `unknown or no longer available`」消失；隐藏档技能也留在宿主候选表里，模型随时能按名调用 |
 | **0.6.11-dev.11** | 技能 provider 注册改为等 `skills` 服务就绪后再注册（原先同步判断在服务晚到时静默跳过） | 启动顺序变化时磁盘技能不再从可用技能表消失；DSH 0.2.2-rc.3 干净容器冷启动实测通过（写入合成技能后 skills 由 0 → 1；该验证包的标签是 dev.10，但已包含本次 dev.11 的时序修复，二者源码一致） |
-
 | **0.6.11-dev.12** | 文档按 git 实测校正（旧号映射、指令文案、措辞与实际代码对齐）；`agents` 动态注入补 `else` 回退 | 开发版本记录与提交历史一致；旧宿主缺少 `ctx.inject` 时首轮工具限制不再静默失效 |
+| **0.6.11-dev.13** | 适配 DSH 0.3.0 工具注册表契约：`tools.schemas()` / `view()` 等已移除，新增 `lib/tools-compat.js` 兼容层，0.3.0 走 `getAll()` / `names()` / `context.toolStep.declarations`，0.2.2 仍走 `schemas()` / `view()` / `context.toolSet`；`engines.dsh` 扩到 `>=0.3.0-rc.2 <0.4.0-0`，`dshReleases` 登记 0.2.2-rc.4/5 与 0.3.0-rc.2/4/5 | 0.3.0 上工具目录/实时工具表/压缩可见性/自检不再因 `schemas()` 缺失而失效；0.3.0 的合法 deny 不会被 root-only 的 `getAll()` 误过滤，且限制永不点名 `run_code`；0.2.2 行为不变 |
 
 > 注：dev.10 与 dev.11 是同一处 provider 契约的两次连续修正（一次修对象入参、一次修服务就绪时序）。`docs/需求与技术方案.md` 的 FR-34 正文只登记了前半段（对象入参 / list 不过滤 / `skill:<name>` 唤醒），时序修复记录在同文件的 `0.6.11-dev.11` 版本行里。
 
