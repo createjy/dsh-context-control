@@ -6,8 +6,8 @@
 
 **Context control for DeepSeek Harness.** 看清 token 花在哪，再决定这一轮发什么。
 
-[![Release](https://img.shields.io/github/v/release/creatjy/dsh-context-control?style=flat-square)](https://github.com/creatjy/dsh-context-control/releases)
-[![License](https://img.shields.io/github/license/creatjy/dsh-context-control?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/createjy/dsh-context-control?style=flat-square)](https://github.com/createjy/dsh-context-control/releases)
+[![License](https://img.shields.io/github/license/createjy/dsh-context-control?style=flat-square)](LICENSE)
 
 DSH 的上下文里，很多内容每一轮都会重发：系统提示、工具定义、技能与 MCP 说明、其他插件注入的上下文。会话越长，旧消息还会继续挤占窗口。这个插件把两部分拆开处理：
 
@@ -76,13 +76,13 @@ DSH 装上一堆插件、技能和 MCP 之后，很容易出现一种错觉：�
 从 GitHub 直装：
 
 ```sh
-dsh plugin add github:creatjy/dsh-context-control
+dsh plugin add github:createjy/dsh-context-control
 ```
 
-或下载 [Release](https://github.com/creatjy/dsh-context-control/releases/latest) 里的 tarball：
+或下载 [Release](https://github.com/createjy/dsh-context-control/releases/latest) 里的 tarball：
 
 ```sh
-dsh plugin add ./dsh-context-control-0.6.11.tgz
+dsh plugin add ./dsh-context-control-0.6.12.tgz
 ```
 
 需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`、`0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`，或 `0.4.0-alpha.1`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这三段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 / 0.4.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
@@ -91,12 +91,12 @@ dsh plugin add ./dsh-context-control-0.6.11.tgz
 
 ### GitHub Packages（npm）
 
-同一份代码也会发布到 GitHub Packages，包名为 `@creatjy/dsh-context-control`。GitHub Packages 的 npm registry 需要先认证（即使是公开包）：
+同一份代码也会发布到 GitHub Packages，包名为 `@createjy/dsh-context-control`。GitHub Packages 的 npm registry 需要先认证（即使是公开包）：
 
 ```sh
-npm login --scope=@creatjy --auth-type=legacy --registry=https://npm.pkg.github.com
-npm config set @creatjy:registry https://npm.pkg.github.com
-dsh plugin add @creatjy/dsh-context-control
+npm login --scope=@createjy --auth-type=legacy --registry=https://npm.pkg.github.com
+npm config set @createjy:registry https://npm.pkg.github.com
+dsh plugin add @createjy/dsh-context-control
 ```
 
 ## 核心能力
@@ -204,19 +204,28 @@ DSH 的“上下文占用”其实由两部分组成，混在一起看很容易�
 
 完整契约见 [AI建议-架构方案.md](./docs/AI建议-架构方案.md)，界面见 [AI建议-UI设计.md](./docs/AI建议-UI设计.md)。
 
-## 更新记录（0.6.12 → 0.6.15-dev.1）
+## 更新记录
 
-- **注入计量补全**：概览「每次重发」不再只算系统提示和工具定义，还计入宿主每轮追加的运行时快照、技能目录、插件召回与时间/时区；新增 `injectionGroups` 与「最近一轮注入」口径，避免把历史每轮的注入累加后高估。实测同一会话 13.2k → 16.2k，与首轮真实请求 16.1k 对齐。
-- **压缩选择记忆**：手动压缩时勾选的模块写入 `modes.json` 的 `ui.compressPicks`，下次打开概览会自动恢复，不必每次重勾。
-- **工具计数三项修正**：
-  1. 面板工具统计改用宿主这一步真实的 `tools.schemas(agent, toolSet)`，预设收窄掉的工具不再被算成「少发」（同一会话 174 → 46）。
-  2. 能力条目增加 `liveTokens` / `liveToolCount`，按本轮实际工具表显示与汇总。
-  3. token 估算统一为宿主 `@deepseek-ai/dsh-token-meter` 的 4 字符/token 公式，修正原先工具偏高 11.7%、段落偏高 23.3%、中文短句偏高的问题。
-- **统计行统一**：胶囊各页页头、面板「项目 / 全局」能力组组头都显示「合计发送」与「少发」；dark 模式下主按钮与选中态改用主题强调色，不再浅底白字不可见。
+### 0.6.12
 
-## 开发版本记录（0.6.11-dev.N）
+> 仓库已迁移到 `createjy/dsh-context-control`（GitHub 账号 `creatjy` → `createjy`），旧地址会自动跳到新地址。安装命令、GitHub Packages 包名（`@createjy/dsh-context-control`）与各处以新 owner 为准。
 
-`0.6.11-dev.N` 是正式发版前的本地开发号：N 单调递增，发版时改成正式版本号（如 `0.6.12`）再打 tag。上一节标题里的 `0.6.12` / `0.6.13` / `0.6.14` / `0.6.15-dev.1` 是重编号前的旧号，对应关系为 `0.6.12-dev.1 → dev.1`（同一个号下有三个提交：功能本体、STORE bundle manifest 修复、合并远程 main）、`0.6.13-dev.1 → dev.2 与 dev.3`（同一个号下有两个提交）、`0.6.14-dev.1 → dev.3 的文档部分`（`e19b3c0` 只改 README / UI设计 / 需求文档与版本号，新增「每次重发的真实构成」小节，无运行时改动）、`0.6.15-dev.1 → dev.4`。
+- **适配 DSH 0.3.0 与 0.4.0-alpha.1**：新增 `lib/tools-compat.js` 工具注册表兼容层——0.3.0 起改用 `tools.getAll()` / `names()` 与 `context.toolStep.declarations`，0.2.2 继续走 `schemas()` / `view()` / `context.toolSet`；`engines.dsh` 扩到 `>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`，`dsh.compatibility.dshReleases` 逐版登记（0.2.2-rc.4/rc.5、0.3.0-rc.2/rc.4/rc.5、0.4.0-alpha.1）。
+- **修 `session event "system/message" carries non-JSON-serializable data`**：追加的 `context-control:brief` / `context-control:note` 两段补 `order: 100000`（`APPEND_SECTION_ORDER`）；DSH 0.3.0 起该字段参与 JSON 快照与段排序，缺了就会被判非 JSON。
+- **隐藏档「默认不加载」**：模型调用被隐藏的技能 / 工具时自动恢复、不再走审批；`context_control_open` 支持 `?` 列清单和口语名匹配；唤醒后立刻按新状态重挂限制。
+- **统计口径三处修正**：
+  - 「每次重发」计入宿主每轮追加的运行时快照、技能目录、插件召回与时间/时区，新增「每轮注入」分组；实测同一会话 13.2k → 16.2k，与首轮真实请求 16.1k 对齐；
+  - 工具统计改用本会话这一步真实的工具表（`tools.schemas(agent, toolSet)` / 0.3.0 的 `toolStep.declarations`），预设收窄掉的工具不再被算成「少发」（同一会话 174 → 46）；能力条目新增 `liveTokens` / `liveToolCount`；
+  - token 估算统一为宿主 `@deepseek-ai/dsh-token-meter` 的 4 字符/token 公式，修正原先工具偏高 11.7%、段落偏高 23.3%、中文短句偏高的问题。
+- **常驻要求（每次发送都注入）**：胶囊底部的「常驻要求」开启后以 `context-control:note` 段接在系统提示末尾，按 会话 > 项目 > 全局 就近生效；文本与开关持久化，关闭面板再打开不丢（写操作走 POST、关闭时立即冲刷、输入 500ms 防抖、编辑期间不被轮询覆盖）。
+- **压缩**：勾选的压缩模块写入 `modes.json` 的 `ui.compressPicks`，下次打开自动恢复；`compress` / `decompress` 被档位隐藏时，压缩入口自动唤醒所属能力（如 billion-context）并重挂工具限制；被宿主 preset / 工具网关排除时如实提示「宿主作用域未放行」（`scopeBlocked`）。
+- **磁盘技能**：注册磁盘技能 provider，并等 `skills` 服务就绪后再注册；provider.get 按候选对象取 path，list 不按档位过滤隐藏技能，模型调用 `skill` 前按 `skill:<name>` 自动唤醒——修「技能明明在目录里却报 unknown」。
+- **界面**：胶囊各页页头与面板「项目 / 全局」能力组组头统一显示「合计发送」与「少发」，去掉「本会话 · 继承项目 X」前缀；暗色主题主按钮改用 `--cc-on`。
+- **稳定性**：`ctx.inject(["agents"])` 补 `else` 回退，旧宿主缺 `ctx.inject` 时首轮工具限制不再静默失效。
+
+### 开发版本记录（0.6.11-dev.N）
+
+`0.6.11-dev.1` 到 `0.6.11-dev.14` 是 0.6.12 发版前的本地开发号（N 单调递增），发版时统一改为 `0.6.12` 并打 `v0.6.12` 标签。下表按 git 提交记录逐项列出这一阶段的变化。
 
 | 版本 | 这一版改了什么 | 用户能看到的效果 |
 | --- | --- | --- |
@@ -233,7 +242,6 @@ DSH 的“上下文占用”其实由两部分组成，混在一起看很容易�
 | **0.6.11-dev.11** | 技能 provider 注册改为等 `skills` 服务就绪后再注册（原先同步判断在服务晚到时静默跳过） | 启动顺序变化时磁盘技能不再从可用技能表消失；DSH 0.2.2-rc.3 干净容器冷启动实测通过（写入合成技能后 skills 由 0 → 1；该验证包的标签是 dev.10，但已包含本次 dev.11 的时序修复，二者源码一致） |
 | **0.6.11-dev.12** | 文档按 git 实测校正（旧号映射、指令文案、措辞与实际代码对齐）；`agents` 动态注入补 `else` 回退 | 开发版本记录与提交历史一致；旧宿主缺少 `ctx.inject` 时首轮工具限制不再静默失效 |
 | **0.6.11-dev.13** | 适配 DSH 0.3.0 工具注册表契约：`tools.schemas()` / `view()` 等已移除，新增 `lib/tools-compat.js` 兼容层，0.3.0 走 `getAll()` / `names()` / `context.toolStep.declarations`，0.2.2 仍走 `schemas()` / `view()` / `context.toolSet`；`engines.dsh` 扩到 `>=0.3.0-rc.2 <0.4.0-0`，`dshReleases` 登记 0.2.2-rc.4/5 与 0.3.0-rc.2/4/5 | 0.3.0 上工具目录/实时工具表/压缩可见性/自检不再因 `schemas()` 缺失而失效；0.3.0 的合法 deny 不会被 root-only 的 `getAll()` 误过滤，且限制永不点名 `run_code`；0.2.2 行为不变 |
-
 | **0.6.11-dev.14** | 适配 DSH 0.4.0-alpha.1（升级指南逐项核对 + 包源码对比，无破坏性变更；`engines.dsh` 增加 `>=0.4.0-alpha.1 <0.5.0-0`，`dshReleases` 登记 compatible）；修「启用后本轮运行失败 `session event "system/message" carries non-JSON-serializable data`」：追加的 `context-control:brief` / `context-control:note` 两段补 `order`（`APPEND_SECTION_ORDER = 1e5`），0.3.0 起该字段参与 host 的 JSON 快照与段排序，缺了即被判非 JSON | 0.3.0-rc.5 / 0.4.0-alpha.1 上启用插件后，首轮带简介或常驻要求不再报非 JSON 序列化错误；新增 `test/sections-json.test.mjs` 3 项 |
 > 注：dev.10 与 dev.11 是同一处 provider 契约的两次连续修正（一次修对象入参、一次修服务就绪时序）。`docs/需求与技术方案.md` 的 FR-34 正文只登记了前半段（对象入参 / list 不过滤 / `skill:<name>` 唤醒），时序修复记录在同文件的 `0.6.11-dev.11` 版本行里。
 
@@ -293,4 +301,4 @@ npm pack --dry-run
 
 ## License
 
-MIT © creatjy
+MIT © createjy

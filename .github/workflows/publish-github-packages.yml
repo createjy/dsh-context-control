@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: "22"
           registry-url: "https://npm.pkg.github.com"
-          scope: "@creatjy"
+          scope: "@createjy"
 
       - name: Build scoped package for GitHub Packages
         env:
@@ -32,12 +32,12 @@ jobs:
           node - <<'NODE'
           const fs = require("node:fs");
           const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-          pkg.name = "@creatjy/dsh-context-control";
+          pkg.name = "@createjy/dsh-context-control";
           pkg.publishConfig = { registry: "https://npm.pkg.github.com" };
           fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
           let patch = fs.readFileSync("cordis.patch.yml", "utf8");
-          patch = patch.replace(/name: dsh-context-control/g, 'name: "@creatjy/dsh-context-control"');
+          patch = patch.replace(/name: dsh-context-control/g, 'name: "@createjy/dsh-context-control"');
           fs.writeFileSync("cordis.patch.yml", patch);
           NODE
-          printf '//npm.pkg.github.com/:_authToken=%s\n@creatjy:registry=https://npm.pkg.github.com\n' "${NODE_AUTH_TOKEN}" > .npmrc
+          printf '//npm.pkg.github.com/:_authToken=%s\n@createjy:registry=https://npm.pkg.github.com\n' "${NODE_AUTH_TOKEN}" > .npmrc
           npm publish

@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-control",
-  "version": "0.6.11-dev.14",
+  "version": "0.6.12",
   "description": "Context control for DeepSeek Harness: inspect token usage, lazily load skills/MCP/plugins per session, and compact on demand.",
   "type": "module",
   "main": "lib/index.js",
@@ -65,13 +65,13 @@
       }
     }
   },
-  "author": "creatjy",
+  "author": "createjy",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/creatjy/dsh-context-control.git"
+    "url": "git+https://github.com/createjy/dsh-context-control.git"
   },
-  "homepage": "https://github.com/creatjy/dsh-context-control#readme",
+  "homepage": "https://github.com/createjy/dsh-context-control#readme",
   "bugs": {
-    "url": "https://github.com/creatjy/dsh-context-control/issues"
+    "url": "https://github.com/createjy/dsh-context-control/issues"
   }
 }
