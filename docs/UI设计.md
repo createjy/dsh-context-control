@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 适用版本 | 0.6.12 |
+| 适用版本 | 0.6.13 |
 | 对应实现 | `client.js`（Panel / ComposerChip / ChipPopover / CSS） |
 | 设计目标 | 让「这一轮发了多少、下一轮还要多发多少、哪些能不发」在一层浮窗里可读、可改、可撤销 |
 | 主题 | 跟随 DSH 的 `--dsw-alias-*` 变量，亮/暗色自动适配 |
@@ -519,3 +519,8 @@ AI 建议已实现（0.6.0 起）；0.6.2 把入口收敛为「构成 / 项目 /
 ## 28. 0.6.11-dev.14 DSH 0.4.0-alpha.1 适配与 system/message 序列化修复
 
 - 无 UI 变化。宿主侧给 `context-control:brief` / `context-control:note` 两段补 `order`（`APPEND_SECTION_ORDER = 1e5`），修复 0.3.0 起启用后本轮失败 `session event "system/message" carries non-JSON-serializable data`；`engines.dsh` / `dshReleases` 增加 0.4.0-alpha.1。
+
+## 29. 0.6.13 DSH 0.4.0-rc.1 适配与限制实时重挂
+
+- 无 UI 变化；只改宿主侧工具限制重挂时机与限制缓存 key，界面结构、文案与阈值不变。
+- 行为变化：改规则（含胶囊/面板的档位与明细开关）后，活着的会话下一步就用新规则，不必等到重新创建 agent；同一个 id 的新 agent 实例（clear / compaction / resume）也会重新挂限制。

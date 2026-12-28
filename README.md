@@ -82,10 +82,10 @@ dsh plugin add github:createjy/dsh-context-control
 或下载 [Release](https://github.com/createjy/dsh-context-control/releases/latest) 里的 tarball：
 
 ```sh
-dsh plugin add ./dsh-context-control-0.6.12.tgz
+dsh plugin add ./dsh-context-control-0.6.13.tgz
 ```
 
-需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`、`0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`，或 `0.4.0-alpha.1`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这三段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 / 0.4.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
+需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`、`0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` 与 `0.4.0-alpha.1` / `0.4.0-alpha.2` / `0.4.0-alpha.3` / `0.4.0-rc.1`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这三段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 / 0.4.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
 
 安装后重启 DSH，再刷新 Web GUI。左栏会出现「上下文管控」，输入框左侧会出现 `上下文 12.7k ▾` 这样的胶囊。
 
@@ -222,6 +222,13 @@ DSH 的“上下文占用”其实由两部分组成，混在一起看很容易�
 - **磁盘技能**：注册磁盘技能 provider，并等 `skills` 服务就绪后再注册；provider.get 按候选对象取 path，list 不按档位过滤隐藏技能，模型调用 `skill` 前按 `skill:<name>` 自动唤醒——修「技能明明在目录里却报 unknown」。
 - **界面**：胶囊各页页头与面板「项目 / 全局」能力组组头统一显示「合计发送」与「少发」，去掉「本会话 · 继承项目 X」前缀；暗色主题主按钮改用 `--cc-on`。
 - **稳定性**：`ctx.inject(["agents"])` 补 `else` 回退，旧宿主缺 `ctx.inject` 时首轮工具限制不再静默失效。
+
+### 0.6.13
+
+- **适配 DSH 0.4.0-rc.1**：0.4.0-alpha.2 / alpha.3 / rc.1 的升级指南逐条核对，无新增耦合点；包源码对比确认 `tools.getAll()/names()/restrict()`、`ToolStep.capture`、`system-prompt/assemble` 的 `toolStep` 契约与 0.3.0 一致。`dsh.compatibility.dshReleases` 登记 0.4.0-alpha.2 / alpha.3 / rc.1 compatible，`engines.dsh` 不变仍覆盖整段 0.4.0。
+- **修「改规则后下一步仍发已关闭工具」**：0.4.0 起宿主在 `preStep` 先 `ToolStep.capture(tools.getAll(agent))` 再发 `system-prompt/assemble`，装配时才重挂限制已经晚了一步；而活着的 agent 不会重新发 `agent/created`。现在 `invalidateRuntime` 与 `setRule` 改规则后会通过 `agents.list()` 给所有活着的 agent 当场重挂限制，`turn/start` 也按最新规则再 bind 一次。
+- **修「同一 id 的新 agent 实例不重挂限制」**：`clear` / `compaction` / `resume` 会用同一个 id 重新 announce 新实例，旧实例上的 `restrict` 不会跟过去；限制缓存的 key 现在同时比较 agent 实例。
+- 测试：新增 `test/restriction-rebind.test.mjs` 4 项；`npm test` 64 项全过。
 
 ### 开发版本记录（0.6.11-dev.N）
 
