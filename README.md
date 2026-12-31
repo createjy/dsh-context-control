@@ -82,10 +82,10 @@ dsh plugin add github:createjy/dsh-context-control
 或下载 [Release](https://github.com/createjy/dsh-context-control/releases/latest) 里的 tarball：
 
 ```sh
-dsh plugin add ./dsh-context-control-0.6.13.tgz
+dsh plugin add ./dsh-context-control-0.6.14.tgz
 ```
 
-需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`、`0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5` 与 `0.4.0-alpha.1` / `0.4.0-alpha.2` / `0.4.0-alpha.3` / `0.4.0-rc.1`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这三段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 / 0.4.0 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除），0.2.2 路径保持兼容。
+需要 DSH `0.2.2-rc.1` 到 `0.2.2-rc.5`、`0.3.0-rc.2` / `0.3.0-rc.4` / `0.3.0-rc.5`、`0.4.0-alpha.1` / `0.4.0-alpha.2` / `0.4.0-alpha.3` / `0.4.0-rc.1` 与 `0.4.1-alpha.1`；插件在 `package.json` 里用 `engines.dsh` 声明兼容这三段区间（`>=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0`），`dsh.compatibility.dshReleases` 逐条登记。0.2.2 系列按既有 `tools.schemas()` / `context.toolSet` 契约运行（rc3 已实测）；0.3.0 / 0.4.0 / 0.4.1-alpha.1 系列按包源码契约适配（`tools.getAll()` / `names()`、`context.toolStep.declarations`，`schemas()` / `view()` 已移除；0.4.1-alpha.1 的 PTC 模式从 `tools:sdk` 段解析工具），0.2.2 路径保持兼容。
 
 安装后重启 DSH，再刷新 Web GUI。左栏会出现「上下文管控」，输入框左侧会出现 `上下文 12.7k ▾` 这样的胶囊。
 
@@ -222,6 +222,12 @@ DSH 的“上下文占用”其实由两部分组成，混在一起看很容易�
 - **磁盘技能**：注册磁盘技能 provider，并等 `skills` 服务就绪后再注册；provider.get 按候选对象取 path，list 不按档位过滤隐藏技能，模型调用 `skill` 前按 `skill:<name>` 自动唤醒——修「技能明明在目录里却报 unknown」。
 - **界面**：胶囊各页页头与面板「项目 / 全局」能力组组头统一显示「合计发送」与「少发」，去掉「本会话 · 继承项目 X」前缀；暗色主题主按钮改用 `--cc-on`。
 - **稳定性**：`ctx.inject(["agents"])` 补 `else` 回退，旧宿主缺 `ctx.inject` 时首轮工具限制不再静默失效。
+
+### 0.6.14
+
+- **适配 DSH 0.4.1-alpha.1（默认 Agent Mode / PTC）**：普通工具不再是 `assembled.tools` 里逐条 schema，而是写进系统提示的 `tools:sdk` 段（`Available \`run_code\` tool \`name\`:` 块），`assembled.tools` 只有 `run_code`。`lib/prompt.js` 新增 `parsePtcToolDeclarations()`，`describeAssembly()` 把 SDK 块解析成工具条目（`ptcTools` 计数），`applyRules()` 按工具规则从 `tools:sdk` 文本里摘块；`lib/index.js` 把它并回能力目录 / live 工具表，`run_code` 与解析出的工具去重合并。
+- 实测（隔离 web profile，端口 18831）：无规则时 35 个工具（34 个 PTC 工具 + `run_code`）、`tools:sdk` 491 token；关掉 `read` 后工具数变 34、SDK 33 条，`projected.removed.tools = ["read"]`、`removedTokens` 按块计。
+- `dsh.compatibility.dshReleases` 登记 `0.4.1-alpha.1` compatible；新增 `test/ptc-sdk.test.mjs` 6 项，`npm test` 70 项全过。
 
 ### 0.6.13
 

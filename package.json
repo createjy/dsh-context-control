@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-control",
-  "version": "0.6.13",
+  "version": "0.6.14",
   "description": "Context control for DeepSeek Harness: inspect token usage, lazily load skills/MCP/plugins per session, and compact on demand.",
   "type": "module",
   "main": "lib/index.js",
@@ -64,7 +64,8 @@
         "0.4.0-alpha.1": "compatible",
         "0.4.0-alpha.2": "compatible",
         "0.4.0-alpha.3": "compatible",
-        "0.4.0-rc.1": "compatible"
+        "0.4.0-rc.1": "compatible",
+        "0.4.1-alpha.1": "compatible"
       }
     }
   },
