@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 适用版本 | 0.6.14 |
+| 适用版本 | 0.6.15 |
 | 对应实现 | `client.js`（Panel / ComposerChip / ChipPopover / CSS） |
 | 设计目标 | 让「这一轮发了多少、下一轮还要多发多少、哪些能不发」在一层浮窗里可读、可改、可撤销 |
 | 主题 | 跟随 DSH 的 `--dsw-alias-*` 变量，亮/暗色自动适配 |
@@ -530,3 +530,7 @@ AI 建议已实现（0.6.0 起）；0.6.2 把入口收敛为「构成 / 项目 /
 - 无视觉改动：DSH 0.4.1-alpha.1 默认是 Agent Mode（PTC），普通工具写在系统提示的 `tools:sdk` 段而不是独立的 tool schema。`lib/prompt.js` 把每个 `Available \`run_code\` tool \`name\`:` 块解析成一条工具，因此胶囊与面板的「工具」页、工具计数与逐项开关照旧可用（0.4.1-alpha.1 隔离 web 实测 35 个工具：34 个 PTC 工具 + `run_code`）。
 - 关掉某个工具（如 `read`）时，真正发出去的 `tools:sdk` 文本会摘掉对应块；`projected.removed.tools` 里出现该工具名，「下一轮预计」按块大小扣减。`run_code` 仍是独立一条，不能通过 `tools.restrict()` 点名，工具规则对它同样不产生 effect（与 0.3.0 起的行为一致）。
 - 能力页的 `plugin:tools` 仍只代表 `tools:ptc-only` / `tools:sdk` 两段说明，不把 34 个 PTC 工具记到它名下（框架自带工具在「工具」页逐项开关，和旧版一致）。
+
+## 31. 0.6.15 DSH 0.4.1-alpha.2 适配
+
+- 无 UI 变化。0.4.1-alpha.2 的 `tools:sdk` preamble 只是多了 SDK 类型别名（`type Sdk*`、`ToolCallError` / `Image`），工具的 `Available ...` 块格式不变，工具页、计数与逐项开关表现与 0.6.14 一致。

@@ -23,6 +23,61 @@ const PTC_SDK_TEXT = [
   "```",
 ].join("\n");
 
+// DSH 0.4.1-alpha.2 在 tools:sdk 的 preamble 里新增了只对 run_code 可见的
+// SDK 类型别名（type Sdk*、ToolCallError/Image 声明）。这段文本必须以 preamble
+// 原样留下，不能干扰 `Available ...` 块的切分。
+const ALPHA2_PREAMBLE = [
+  "## Writing code for run_code",
+  "",
+  "Program-only SDK bindings:",
+  "",
+  "```ts",
+  "type SdkScheduledTask = {",
+  "  id: string;",
+  "  title: string;",
+  "} & ({ kind: \"rrule\"; rrule: string } | { kind: \"cron\"; expression: string })",
+  "",
+  "declare class ToolCallError extends Error {",
+  "  readonly name: \"ToolCallError\";",
+  "}",
+  "```",
+  "",
+].join("\n");
+
+test("DSH 0.4.1-alpha.2 的 SDK 类型别名 preamble 保留且不影响工具切块", () => {
+  const blocks = PTC_SDK_TEXT.slice(PTC_SDK_TEXT.indexOf("Available `run_code` tool `bash`:"));
+  const text = ALPHA2_PREAMBLE + blocks;
+  const parsed = parsePtcToolDeclarations(text);
+  assert.equal(parsed.tools.length, 2);
+  assert.deepEqual(parsed.tools.map((tool) => tool.name), ["bash", "read"]);
+  assert.equal(parsed.preamble, ALPHA2_PREAMBLE);
+
+  const described = describeAssembly({
+    sections: [{ name: "tools:sdk", text }],
+    contexts: [],
+    tools: [{ name: "run_code", description: "run code", tokens: 50 }],
+  });
+  assert.equal(described.ptcTools, 2);
+  assert.equal(described.tools.find((tool) => tool.name === "run_code").tokens, 50);
+
+  // applyRules 的输入是宿主原始装配（tools:sdk 原文完整），不是 describeAssembly
+  // 的展示快照（后者把段文本压成了 preamble）。
+  const result = applyRules(
+    {
+      sections: [{ name: "tools:sdk", text }],
+      contexts: [],
+      tools: [{ name: "run_code", description: "run code", tokens: 50 }],
+    },
+    { tools: { read: { enabled: false } } },
+  );
+  const sdk = result.assembly.sections.find((section) => section.name === "tools:sdk");
+  assert.ok(sdk.text.startsWith(ALPHA2_PREAMBLE));
+  assert.ok(sdk.text.includes("type SdkScheduledTask"));
+  assert.equal(sdk.text.includes("tools.read"), false);
+  assert.equal(sdk.text.includes("tools.bash"), true);
+  assert.deepEqual(result.removed.tools, ["read"]);
+});
+
 test("parsePtcToolDeclarations 把 tools:sdk 拆成序言与逐条工具", () => {
   const parsed = parsePtcToolDeclarations(PTC_SDK_TEXT);
   assert.equal(parsed.tools.length, 2);
